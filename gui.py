@@ -69,8 +69,15 @@ class UnlockDialog(tk.Toplevel):
         self.bind("<Escape>", lambda _e: self.cancel())
         self.protocol("WM_DELETE_WINDOW", self.cancel)
         self.transient(parent)
-        self.wait_visibility()  # grab_set fails on a window that is not on screen yet
-        self.grab_set()
+        # Claim focus once the window has appeared. This does not block, unlike wait_visibility(),
+        # which can hang forever on Windows and left the window frozen before it was shown.
+        self.after(100, self._claim_focus)
+
+    def _claim_focus(self):
+        try:
+            self.grab_set()
+        except tk.TclError:
+            pass  # the window still works without a grab
         self.lift()
         self.focus_force()
         self.pw1.focus_set()
