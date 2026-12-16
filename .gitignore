@@ -1,0 +1,3 @@
+vault.bin
+.vault-*.tmp
+__pycache__/
