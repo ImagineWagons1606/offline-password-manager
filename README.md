@@ -22,6 +22,16 @@ pip install -r requirements.txt
 
 ## Run
 
+Graphical window (recommended):
+
+```bash
+python3 gui.py
+```
+
+The window lets you search as you type, filter by tag, show or copy an entry's password, add entries (with a password generator), and delete entries. It uses only tkinter, which is included with most Python installs.
+
+Terminal version:
+
 ```bash
 python3 cli.py
 ```
@@ -53,6 +63,8 @@ pm> show github
 ```bash
 python3 -m unittest discover tests
 ```
+
+GUI tests need a display. On Linux without one, run them with `xvfb-run python3 -m unittest discover tests`; they are skipped where tkinter has no display.
 
 ## Security design
 

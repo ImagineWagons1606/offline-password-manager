@@ -124,7 +124,11 @@ class Vault:
             raise DuplicateEntry(f"an entry named {entry.name!r} already exists")
         self.entries.append(entry)
         self.entries.sort(key=lambda e: e.name.lower())
-        self.save()
+        try:
+            self.save()
+        except OSError:
+            self.entries.remove(entry)  # keep memory and disk in sync if the save failed
+            raise
 
     def delete(self, name: str) -> bool:
         entry = self.find(name)
@@ -148,6 +152,17 @@ class Vault:
     def filter_by_tag(self, tag: str) -> list[Entry]:
         wanted = tag.strip().lower()
         return [e for e in self.entries if any(t.lower() == wanted for t in e.tags)]
+
+    def all_tags(self) -> list[str]:
+        return sorted({t for e in self.entries for t in e.tags}, key=str.lower)
+
+    def filter_entries(self, text: str = "", tag: str | None = None) -> list[Entry]:
+        """Entries matching the search text and, if given, the tag."""
+        results = self.search(text) if text.strip() else list(self.entries)
+        if tag:
+            wanted = tag.lower()
+            results = [e for e in results if any(t.lower() == wanted for t in e.tags)]
+        return results
 
 
 def generate_password(length: int = 20) -> str:

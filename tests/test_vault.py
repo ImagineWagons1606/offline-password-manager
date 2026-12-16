@@ -63,6 +63,17 @@ class VaultTests(unittest.TestCase):
         self.assertFalse(v.delete("temp"))
         self.assertEqual(len(Vault.open(self.path, "master-password").entries), 0)
 
+    def test_filter_entries_combines_text_and_tag(self):
+        v = Vault.create(self.path, "master-password")
+        v.add(Entry("GitHub", "dev", "p1", ["work"]))
+        v.add(Entry("GitLab", "dev", "p2", ["personal"]))
+        v.add(Entry("Netflix", "family", "p3", ["personal"]))
+        self.assertEqual(v.all_tags(), ["personal", "work"])
+        self.assertEqual(len(v.filter_entries()), 3)
+        self.assertEqual([e.name for e in v.filter_entries("git")], ["GitHub", "GitLab"])
+        self.assertEqual([e.name for e in v.filter_entries("git", "personal")], ["GitLab"])
+        self.assertEqual([e.name for e in v.filter_entries("", "personal")], ["GitLab", "Netflix"])
+
     def test_generated_password_has_all_character_types(self):
         pw = generate_password(24)
         self.assertEqual(len(pw), 24)
