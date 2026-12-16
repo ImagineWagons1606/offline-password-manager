@@ -69,7 +69,10 @@ class UnlockDialog(tk.Toplevel):
         self.bind("<Escape>", lambda _e: self.cancel())
         self.protocol("WM_DELETE_WINDOW", self.cancel)
         self.transient(parent)
+        self.wait_visibility()  # grab_set fails on a window that is not on screen yet
         self.grab_set()
+        self.lift()
+        self.focus_force()
         self.pw1.focus_set()
 
     def submit(self):
@@ -198,7 +201,6 @@ class App(tk.Tk):
         self.title("Offline Password Manager")
         self.geometry("920x560")
         self.minsize(760, 460)
-        self.withdraw()
 
         style = ttk.Style(self)
         if "clam" in style.theme_names():
@@ -208,8 +210,7 @@ class App(tk.Tk):
 
         self.vault = vault if vault is not None else self._unlock()
         if self.vault is None:
-            self.destroy()
-            return
+            return  # user cancelled or failed to unlock; main() handles the exit
 
         self.search_var = tk.StringVar()
         self.tag_var = tk.StringVar(value=ALL_TAGS)
@@ -223,7 +224,6 @@ class App(tk.Tk):
         self.bind("<Control-n>", lambda _e: self.add_entry())
         self.bind("<Control-f>", lambda _e: self.search_box.focus_set())
         self.refresh()
-        self.deiconify()
 
     # ----- unlocking -----
 
@@ -390,10 +390,11 @@ class App(tk.Tk):
 
 def main():
     app = App()
-    if app.winfo_exists() and app.vault is not None:
-        app.mainloop()
-        return 0
-    return 1
+    if app.vault is None:
+        app.destroy()
+        return 1
+    app.mainloop()
+    return 0
 
 
 if __name__ == "__main__":
